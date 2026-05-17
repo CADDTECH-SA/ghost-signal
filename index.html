@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ghost Signal">
+<meta name="description" content="Geopolitical rotation radar — PAXG ↔ BNB">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>Ghost Signal</title>
+
+<style>
+/* ── RESET & ROOT ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0a0d12;
+  --bg2:       #111520;
+  --bg3:       #181d2a;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+  --text:      #e8eaf0;
+  --text2:     #8b90a0;
+  --text3:     #4a5068;
+
+  --red:       #e05a3a;
+  --red-bg:    rgba(224,90,58,0.12);
+  --orange:    #d4882a;
+  --orange-bg: rgba(212,136,42,0.12);
+  --yellow:    #c9a92a;
+  --yellow-bg: rgba(201,169,42,0.12);
+  --green:     #4d9e52;
+  --green-bg:  rgba(77,158,82,0.12);
+
+  --gold:      #c9a236;
+  --gold-glow: rgba(201,162,54,0.2);
+
+  --font: 'Courier New', 'Courier', monospace;
+  --font2: Georgia, 'Times New Roman', serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT ───────────────────────────────────────────── */
+.app {
+  min-height: 100dvh;
+  padding-top: calc(var(--safe-top) + 0px);
+  padding-bottom: calc(var(--safe-bot) + 60px);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ── HEADER ───────────────────────────────────────────── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--safe-top) + 10px) 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.header-left { display: flex; align-items: center; gap: 10px; }
+
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold-glow);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; box-shadow: 0 0 8px var(--gold-glow); }
+  50%      { opacity: 0.6; box-shadow: 0 0 16px var(--gold-glow); }
+}
+
+.logo-text {
+  font-family: var(--font2);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.logo-text span { color: var(--gold); }
+
+.header-date {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+}
+
+.refresh-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text2);
+  padding: 6px 10px;
+  font-family: var(--font);
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.refresh-btn:active { background: var(--bg3); transform: scale(0.96); }
+.refresh-btn.spinning .spin-icon { animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-icon { display: inline-block; }
+
+/* ── SCORE PANEL ──────────────────────────────────────── */
+.score-panel {
+  margin: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg2);
+  overflow: hidden;
+}
+
+.score-top {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.score-left {}
+.score-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.score-num {
+  font-size: 36px;
+  font-weight: 700;
+  font-family: var(--font2);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
+  transition: color 0.5s;
+}
+.score-den {
+  font-size: 16px;
+  color: var(--text3);
+  font-family: var(--font);
+}
+
+.score-right { text-align: right; }
+.regime-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.regime-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+.regime-riskoff  { background: var(--red-bg);    color: var(--red);    border: 1px solid rgba(224,90,58,0.3); }
+.regime-neutral  { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(201,169,42,0.3); }
+.regime-riskon   { background: var(--green-bg);  color: var(--green);  border: 1px solid rgba(77,158,82,0.3); }
+
+/* score bar */
+.score-bar-wrap {
+  padding: 0 16px 14px;
+}
+.score-track {
+  height: 5px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+.score-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1), background 0.5s;
+}
+.score-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.05em;
+}
+
+/* action banner */
+.action-banner {
+  margin: 0 16px 10px;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.action-icon { font-size: 14px; }
+.action-text { flex: 1; color: var(--text); line-height: 1.4; }
+.action-riskoff { background: var(--red-bg); border-color: rgba(224,90,58,0.2); }
+.action-neutral { background: var(--yellow-bg); border-color: rgba(201,169,42,0.2); }
+.action-riskon  { background: var(--green-bg);  border-color: rgba(77,158,82,0.2); }
+
+/* ── SECTION HEADERS ──────────────────────────────────── */
+.section-header {
+  padding: 0 16px;
+  margin: 16px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.section-count {
+  font-size: 10px;
+  color: var(--text3);
+}
+
+/* ── NODE GRID ────────────────────────────────────────── */
+.node-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 16px;
+  margin-bottom: 4px;
+}
+
+.node-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.node-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: transparent;
+  transition: background 0.3s;
+}
+.node-card.heat-9::before, .node-card.heat-10::before { background: var(--red); }
+.node-card.heat-8::before { background: var(--orange); }
+.node-card.heat-7::before { background: var(--yellow); }
+.node-card.heat-low::before { background: var(--green); }
+
+.node-card:active, .node-card.active {
+  border-color: var(--gold);
+  background: var(--bg3);
+}
+
+.node-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.node-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  flex: 1;
+  padding-right: 4px;
+}
+.heat-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.badge-red    { background: var(--red-bg);    color: var(--red); }
+.badge-orange { background: var(--orange-bg); color: var(--orange); }
+.badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.badge-green  { background: var(--green-bg);  color: var(--green); }
+
+.node-bar-bg {
+  height: 2px;
+  background: var(--bg3);
+  border-radius: 1px;
+}
+.node-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+  transition: width 0.6s;
+}
+
+/* ── DETAIL PANEL ─────────────────────────────────────── */
+.detail-panel {
+  margin: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 90px;
+}
+.detail-hint {
+  font-size: 11px;
+  color: var(--text3);
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 62px;
+}
+.detail-node-name {
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font2);
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.detail-body {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.detail-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 10px;
+}
+.detail-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text3);
+}
+.detail-meta-item span { color: var(--text2); }
+.paxg-signal { font-weight: 700; }
+.paxg-bull { color: var(--green); }
+.paxg-bear { color: var(--red); }
+.paxg-mixed { color: var(--yellow); }
+
+.conn-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+}
+.conn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.conn-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+
+/* ── SIGNAL BREAKDOWN ─────────────────────────────────── */
+.signal-panel {
+  margin: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.signal-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.signal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.signal-row:last-child { border-bottom: none; }
+.signal-name { font-size: 11px; color: var(--text2); }
+.signal-val  { font-size: 11px; font-weight: 700; }
+.val-bull  { color: var(--green); }
+.val-bear  { color: var(--red); }
+.val-neut  { color: var(--yellow); }
+
+/* ── HEAT EDITOR ──────────────────────────────────────── */
+.edit-panel {
+  margin: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.edit-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.edit-title {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.edit-hint {
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.edit-node-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+.edit-node-row:last-child { border-bottom: none; }
+.edit-node-name {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.3;
+}
+.heat-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stepper-btn {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.stepper-btn:active { transform: scale(0.92); background: var(--bg); }
+.heat-val {
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* ── ACTION BUTTONS ───────────────────────────────────── */
+.actions {
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.action-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.action-btn:active { background: var(--bg3); transform: scale(0.98); }
+.action-btn-gold {
+  border-color: rgba(201,162,54,0.4);
+  background: rgba(201,162,54,0.06);
+}
+.action-btn-gold:active { background: rgba(201,162,54,0.12); }
+
+/* ── FOOTER ───────────────────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+}
+
+/* ── TOAST ────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: calc(var(--safe-bot) + 72px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 12px;
+  color: var(--text);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+.toast.show { opacity: 1; }
+
+/* ── TAB BAR ──────────────────────────────────────────── */
+.tabbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 calc(var(--safe-bot) + 8px);
+  display: flex;
+  justify-content: space-around;
+  z-index: 200;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-icon { font-size: 18px; line-height: 1; }
+.tab-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: var(--font);
+}
+.tab-btn.active .tab-label { color: var(--gold); }
+.tab-btn.active .tab-icon { filter: drop-shadow(0 0 4px var(--gold-glow)); }
+
+/* ── PAGE SECTIONS ────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── INSTALL BANNER ───────────────────────────────────── */
+.install-banner {
+  margin: 0 16px 10px;
+  background: rgba(201,162,54,0.08);
+  border: 1px solid rgba(201,162,54,0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.install-banner-icon { font-size: 18px; }
+.install-banner-text { flex: 1; line-height: 1.4; }
+.install-banner-btn {
+  background: var(--gold);
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+/* ── ABOUT PAGE ───────────────────────────────────────── */
+.about-block {
+  margin: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.about-title {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.about-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.about-row:last-child { border-bottom: none; }
+.about-key { color: var(--text3); }
+.about-val { color: var(--text2); font-weight: 600; }
+.about-text {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+/* ── ANIMATIONS ───────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.node-card { animation: fadeIn 0.3s ease both; }
+.node-card:nth-child(2)  { animation-delay: 0.03s; }
+.node-card:nth-child(3)  { animation-delay: 0.06s; }
+.node-card:nth-child(4)  { animation-delay: 0.09s; }
+.node-card:nth-child(5)  { animation-delay: 0.12s; }
+.node-card:nth-child(6)  { animation-delay: 0.15s; }
+.node-card:nth-child(7)  { animation-delay: 0.18s; }
+.node-card:nth-child(8)  { animation-delay: 0.21s; }
+.node-card:nth-child(9)  { animation-delay: 0.24s; }
+.node-card:nth-child(10) { animation-delay: 0.27s; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ HEADER ══════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <div class="logo-text">Ghost <span>Signal</span></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="header-date" id="headerDate"></div>
+    <button class="refresh-btn" onclick="doRefresh()" id="refreshBtn">
+      <span class="spin-icon" id="spinIcon">↻</span> refresh
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════ MAIN APP ══════ -->
+<div class="app">
+
+  <!-- ─── INSTALL BANNER (shown until dismissed) ─── -->
+  <div class="install-banner" id="installBanner" style="display:none">
+    <div class="install-banner-icon">📲</div>
+    <div class="install-banner-text">Install to home screen for offline access</div>
+    <button class="install-banner-btn" id="installBtn">Install</button>
+  </div>
+
+  <!-- ══════ PAGE: RADAR ══════ -->
+  <div class="page active" id="page-radar">
+
+    <!-- Score panel -->
+    <div class="score-panel">
+      <div class="score-top">
+        <div class="score-left">
+          <div class="score-label">Rotation Score</div>
+          <div class="score-num" id="scoreNum">—<span class="score-den">/10</span></div>
+        </div>
+        <div class="score-right">
+          <div class="regime-label">Regime</div>
+          <span class="regime-badge regime-riskoff" id="regimeBadge">loading…</span>
+        </div>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="score-track">
+          <div class="score-fill" id="scoreFill" style="width:0%"></div>
+        </div>
+        <div class="score-ends">
+          <span>◀ risk-off · PAXG</span>
+          <span>risk-on · BNB ▶</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action banner -->
+    <div class="action-banner action-riskoff" id="actionBanner">
+      <div class="action-icon" id="actionIcon">🔴</div>
+      <div class="action-text" id="actionText">Calculating signal…</div>
+    </div>
+
+    <!-- Nodes -->
+    <div class="section-header">
+      <span class="section-title">Geopolitical Nodes</span>
+      <span class="section-count" id="nodeCount">20 nodes</span>
+    </div>
+    <div class="node-grid" id="nodeGrid"></div>
+
+    <!-- Detail panel -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-hint">↑ tap any node above to inspect it</div>
+    </div>
+
+    <!-- PAXG Signal breakdown -->
+    <div class="section-header">
+      <span class="section-title">PAXG Signal Breakdown</span>
+    </div>
+    <div class="signal-panel">
+      <div class="signal-header">Key Inputs → Rotation Score</div>
+      <div id="signalRows"></div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="actions">
+      <button class="action-btn action-btn-gold" onclick="askGuidance()">
+        ◈ &nbsp; Ask for trade guidance ↗
+      </button>
+      <button class="action-btn" onclick="askChanges()">
+        ⟳ &nbsp; What changed today? ↗
+      </button>
+    </div>
+
+    <div class="footer">
+      free version · manual heat scores · no api key needed<br>
+      update node heats in the ✏️ edit tab below
+    </div>
+
+  </div><!-- /page-radar -->
+
+  <!-- ══════ PAGE: EDIT ══════ -->
+  <div class="page" id="page-edit">
+
+    <div class="section-header" style="margin-top:16px">
+      <span class="section-title">Update Node Heat Scores</span>
+    </div>
+
+    <div class="edit-panel">
+      <div class="edit-header">
+        <span class="edit-title">Nodes · Heat 1–10</span>
+        <span class="edit-hint">saved automatically</span>
+      </div>
+      <div id="editRows"></div>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn action-btn-gold" onclick="saveAndRefresh()">
+        ✓ &nbsp; Save & Recalculate Score
+      </button>
+      <button class="action-btn" onclick="resetDefaults()">
+        ↺ &nbsp; Reset to Default Values
+      </button>
+    </div>
+
+    <div class="footer">
+      After major news events, update node heats here, then tap Save.<br>
+      Your values are stored on this device.
+    </div>
+
+  </div><!-- /page-edit -->
+
+  <!-- ══════ PAGE: ABOUT ══════ -->
+  <div class="page" id="page-about">
+
+    <div class="section-header" style="margin-top:16px">
+      <span class="section-title">System Info</span>
+    </div>
+
+    <div class="about-block">
+      <div class="about-title">Portfolio</div>
+      <div class="about-row"><span class="about-key">Trader</span><span class="about-val">Irfan K · South Africa</span></div>
+      <div class="about-row"><span class="about-key">Exchange</span><span class="about-val">Binance Spot</span></div>
+      <div class="about-row"><span class="about-key">Portfolio</span><span class="about-val">~$1,444 USDT</span></div>
+      <div class="about-row"><span class="about-key">Risk-OFF asset</span><span class="about-val">PAXG (digital gold)</span></div>
+      <div class="about-row"><span class="about-key">Risk-ON asset</span><span class="about-val">BNB</span></div>
+      <div class="about-row"><span class="about-key">Fee method</span><span class="about-val">Pay in BNB · 0.075%</span></div>
+    </div>
+
+    <div class="about-block">
+      <div class="about-title">Score Logic</div>
+      <div class="about-row"><span class="about-key">0–3</span><span class="about-val" style="color:var(--red)">Strong Risk-OFF → PAXG</span></div>
+      <div class="about-row"><span class="about-key">4–6</span><span class="about-val" style="color:var(--yellow)">Neutral → Hold</span></div>
+      <div class="about-row"><span class="about-key">7–10</span><span class="about-val" style="color:var(--green)">Strong Risk-ON → BNB</span></div>
+      <div class="about-row"><span class="about-key">Max PAXG alloc</span><span class="about-val">80%</span></div>
+      <div class="about-row"><span class="about-key">Max BNB alloc</span><span class="about-val">80%</span></div>
+    </div>
+
+    <div class="about-block">
+      <div class="about-title">Score Formula</div>
+      <div class="about-text">
+        Score = weighted average of all active node heats, adjusted for bull/bear direction per node. Bull nodes (PAXG bullish) push score DOWN (toward risk-off). Bear/de-escalation nodes push score UP (toward risk-on).<br><br>
+        Current regime: <strong>Geopolitical</strong> — Iran/Hormuz dominates. Score is heavily weighted to war heat nodes.<br><br>
+        Update node values after reading news, then tap "Save & Recalculate."
+      </div>
+    </div>
+
+    <div class="about-block">
+      <div class="about-title">How to Use</div>
+      <div class="about-text">
+        1. Every morning, read your news sources (Reuters, Axios).<br>
+        2. Go to ✏️ Edit tab — update any nodes that changed.<br>
+        3. Tap "Save & Recalculate."<br>
+        4. Return to 📡 Radar — read the Score, Regime, and Action line.<br>
+        5. Compare to your Telegram morning brief.<br>
+        6. Only act if both agree.
+      </div>
+    </div>
+
+    <div class="footer" style="margin-bottom:20px">
+      Ghost Signal v1.0 · PWA · No API key required<br>
+      Not financial advice · Paper-trade first
+    </div>
+
+  </div><!-- /page-about -->
+
+</div><!-- /app -->
+
+<!-- ══════ TAB BAR ══════ -->
+<nav class="tabbar">
+  <button class="tab-btn active" data-page="radar" onclick="switchTab('radar',this)">
+    <span class="tab-icon">📡</span>
+    <span class="tab-label">Radar</span>
+  </button>
+  <button class="tab-btn" data-page="edit" onclick="switchTab('edit',this)">
+    <span class="tab-icon">✏️</span>
+    <span class="tab-label">Edit</span>
+  </button>
+  <button class="tab-btn" data-page="about" onclick="switchTab('about',this)">
+    <span class="tab-icon">ℹ️</span>
+    <span class="tab-label">About</span>
+  </button>
+</nav>
+
+<!-- ══════ TOAST ══════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────────────
+const DEFAULT_NODES = [
+  {id:1,  name:"Iran-US war",          heat:9, dir:"escalating",    decay:0.05, paxg:"bull",  connections:[3,4,5,7,8,12], detail:"Full breakdown of nuclear talks. Araghchi says talks dead. Iran demands war ends, sanctions lifted, Hormuz control recognized — all non-starters for US."},
+  {id:2,  name:"Hormuz closure",       heat:9, dir:"escalating",    decay:0.03, paxg:"bull",  connections:[1,6,9,10,11],  detail:"Strait effectively closed since Feb 28. Iran charging tolls, attacking vessels. 25% of world oil supply blocked. UK deployed warships."},
+  {id:3,  name:"Tomer factory",        heat:8, dir:"escalating",    decay:0.2,  paxg:"bull",  connections:[1,4,14],       detail:"Arrow missile engine factory explosion May 15. Official story 'controlled test' contradicted by emergency response. Sabotage cannot be ruled out."},
+  {id:4,  name:"Israel defense gap",   heat:8, dir:"escalating",    decay:0.15, paxg:"bull",  connections:[1,3,13],       detail:"If Tomer production disrupted, Arrow interceptor supply chain hits. Iran perceives vulnerability window as military opportunity."},
+  {id:5,  name:"Iran missile strike",  heat:9, dir:"escalating",    decay:0.1,  paxg:"bull",  connections:[1,4,7],        detail:"Confirmed Iranian missile strike on Israeli territory. Direct escalation beyond proxy attacks. Elevates war premium across all safe haven assets."},
+  {id:6,  name:"Oil price surge",      heat:8, dir:"stable",        decay:0.05, paxg:"bull",  connections:[2,9,10,11],    detail:"Brent above $100. Hormuz closure driving structural supply shortage. Energy inflation feeding CPI directly."},
+  {id:7,  name:"CPI 3.8%",            heat:7, dir:"stable",        decay:0.3,  paxg:"mixed", connections:[6,8,9,11],     detail:"Highest since May 2023. Rate hike fear currently suppressing gold (paradox). Inflation hedge bid kicks in week 2–3 after print."},
+  {id:8,  name:"Fed rate hike risk",   heat:7, dir:"escalating",    decay:0.25, paxg:"bear",  connections:[7,11,15],      detail:"30% odds of hike priced in. Zero cuts expected 2026. Hawkish Fed = strong dollar = gold headwind. Short-term bearish but war overrides."},
+  {id:9,  name:"Shipping crisis",      heat:8, dir:"stable",        decay:0.05, paxg:"bull",  connections:[2,6,10],       detail:"Hundreds of ships trapped. 20,000 seafarers stranded. Global supply chains rerouting. Adds permanent inflation pressure."},
+  {id:10, name:"Energy inflation",     heat:8, dir:"stable",        decay:0.05, paxg:"bull",  connections:[6,7,9,11],     detail:"War driving oil which drives CPI which traps Fed. Structural feedback loop. Persists until Hormuz reopens."},
+  {id:11, name:"Gold safe haven",      heat:9, dir:"escalating",    decay:0.05, paxg:"bull",  connections:[1,2,7,8,10],   detail:"All war nodes feeding gold bid. Physical demand +74% in value YoY. JPMorgan $6,300 target intact despite tactical dip."},
+  {id:12, name:"Trump storm signal",   heat:8, dir:"stable",        decay:0.4,  paxg:"bull",  connections:[1,5,13],       detail:"'Calm before the storm' posted. Historical precedent Oct 2017 preceded military action. All generals meeting confirmed."},
+  {id:13, name:"US military escalation",heat:8,dir:"escalating",    decay:0.1,  paxg:"bull",  connections:[1,12,14],      detail:"3 carriers in Middle East. Pentagon workshopping Operation Sledgehammer. Kharg Island seizure plan confirmed by NBC."},
+  {id:14, name:"Sabotage risk",        heat:7, dir:"stable",        decay:0.2,  paxg:"bull",  connections:[3,4,13],       detail:"Iran demonstrated capability to reach inside Israeli defense infrastructure without missiles. Invisible degradation risk."},
+  {id:15, name:"Real wage erosion",    heat:6, dir:"stable",        decay:0.1,  paxg:"bull",  connections:[7,8,11],       detail:"Real wages -0.5% monthly. Workers losing to inflation. Dollar purchasing power declining. Structural gold demand."},
+  {id:16, name:"UK Hormuz deploy",     heat:7, dir:"stable",        decay:0.1,  paxg:"bull",  connections:[2,9,13],       detail:"UK drones, fighters, warship deployed May 2026 for international shipping protection mission."},
+  {id:17, name:"Iran max stance",      heat:9, dir:"escalating",    decay:0.05, paxg:"bull",  connections:[1,5,12],       detail:"Araghchi: 'consign America to dustbin of history.' 5 maximalist demands — all non-starters. No deal path visible."},
+  {id:18, name:"Trump-Xi outcome",     heat:6, dir:"de-escalating", decay:0.4,  paxg:"mixed", connections:[1,2,13],       detail:"9 named Hormuz commitments but zero enforcement mechanism. No quantitative targets. Xi acknowledged Hormuz must stay open. Partial relief only."},
+  {id:19, name:"Saudi pipeline risk",  heat:6, dir:"stable",        decay:0.15, paxg:"bull",  connections:[2,6,10],       detail:"Gulf state infrastructure vulnerable. Saudi blocking US bases. Regional escalation could spike oil independently of Hormuz."},
+  {id:20, name:"Dollar power loss",    heat:5, dir:"stable",        decay:0.1,  paxg:"bull",  connections:[7,8,11,15],    detail:"Structural USD decline from war spending + inflation. Real rates near zero. Long-term gold tailwind building."}
+];
+
+// ──────────────────────────────────────────────────────
+// STATE — load saved heats from localStorage
+// ──────────────────────────────────────────────────────
+let NODES = JSON.parse(JSON.stringify(DEFAULT_NODES));
+
+function loadSaved() {
+  try {
+    const saved = localStorage.getItem('gs_heats');
+    if (saved) {
+      const heats = JSON.parse(saved);
+      NODES.forEach(n => {
+        if (heats[n.id] !== undefined) n.heat = heats[n.id];
+      });
+    }
+  } catch(e) {}
+}
+
+function saveHeats() {
+  try {
+    const heats = {};
+    NODES.forEach(n => heats[n.id] = n.heat);
+    localStorage.setItem('gs_heats', JSON.stringify(heats));
+  } catch(e) {}
+}
+
+// ──────────────────────────────────────────────────────
+// HEAT HELPERS
+// ──────────────────────────────────────────────────────
+function heatClass(h) {
+  if (h >= 9) return 'heat-9 badge-red';
+  if (h >= 8) return 'heat-8 badge-orange';
+  if (h >= 7) return 'heat-7 badge-yellow';
+  return 'heat-low badge-green';
+}
+function heatColor(h) {
+  if (h >= 9) return 'var(--red)';
+  if (h >= 8) return 'var(--orange)';
+  if (h >= 7) return 'var(--yellow)';
+  return 'var(--green)';
+}
+function heatEmoji(h) {
+  if (h >= 9) return '🔴';
+  if (h >= 8) return '🟠';
+  if (h >= 7) return '🟡';
+  return '🟢';
+}
+function heatNodeClass(h) {
+  if (h >= 9) return 'heat-9';
+  if (h >= 8) return 'heat-8';
+  if (h >= 7) return 'heat-7';
+  return 'heat-low';
+}
+
+// ──────────────────────────────────────────────────────
+// SCORE CALCULATION
+// ──────────────────────────────────────────────────────
+function calcRotScore() {
+  // Weighted by paxg direction:
+  // bull nodes → push toward risk-off (low score)
+  // bear/mixed nodes → push toward risk-on (high score)
+  let weightedSum = 0;
+  let totalWeight = 0;
+
+  NODES.forEach(n => {
+    const w = n.heat; // higher heat = more weight
+    let direction = 0;
+    if (n.paxg === 'bull')  direction = -1; // risk-off
+    if (n.paxg === 'bear')  direction = +1; // risk-on
+    if (n.paxg === 'mixed') direction =  0;
+    weightedSum += w * direction;
+    totalWeight += w;
+  });
+
+  // Normalize: range is roughly [-totalWeight, +totalWeight] → [0, 10]
+  const normalized = ((weightedSum / totalWeight) + 1) / 2 * 10;
+  return parseFloat(Math.max(0, Math.min(10, normalized)).toFixed(1));
+}
+
+function getRegime(s) {
+  if (s <= 3) return { label: 'Strong Risk-OFF → PAXG', cls: 'regime-riskoff' };
+  if (s <= 6) return { label: 'Neutral → Hold Position',  cls: 'regime-neutral' };
+  return       { label: 'Risk-ON → BNB',              cls: 'regime-riskon' };
+}
+
+function getFillColor(s) {
+  if (s <= 3) return 'var(--red)';
+  if (s <= 6) return 'var(--yellow)';
+  return 'var(--green)';
+}
+
+function getAction(s) {
+  if (s <= 2) return { icon:'🔴', text:'STRONG RISK-OFF: Maintain PAXG (up to 80%). Watch Iran headlines closely.', cls:'action-riskoff' };
+  if (s <= 3) return { icon:'🔴', text:'RISK-OFF: Stay in PAXG. Hold current allocation. No BNB entries.', cls:'action-riskoff' };
+  if (s <= 4) return { icon:'🟡', text:'MILD RISK-OFF: Hold current. Slight PAXG bias. Watch for regime shift.', cls:'action-neutral' };
+  if (s <= 6) return { icon:'🟡', text:'NEUTRAL: No action. Monitor for regime shift. Do not rotate.', cls:'action-neutral' };
+  if (s <= 7) return { icon:'🟢', text:'MILD RISK-ON: Watch BNB for re-entry signals. Reduce PAXG slightly.', cls:'action-riskon' };
+  return              { icon:'🟢', text:'STRONG RISK-ON: Rotate toward BNB. Reduce PAXG to 20%. Set ladders.', cls:'action-riskon' };
+}
+
+// ──────────────────────────────────────────────────────
+// RENDER
+// ──────────────────────────────────────────────────────
+function renderScore() {
+  const s = calcRotScore();
+  const regime = getRegime(s);
+  const action = getAction(s);
+  const pct = (s / 10 * 100).toFixed(0);
+
+  document.getElementById('scoreNum').innerHTML =
+    s.toFixed(1) + '<span class="score-den">/10</span>';
+
+  const badge = document.getElementById('regimeBadge');
+  badge.textContent = regime.label;
+  badge.className = 'regime-badge ' + regime.cls;
+
+  const fill = document.getElementById('scoreFill');
+  fill.style.width = pct + '%';
+  fill.style.background = getFillColor(s);
+
+  const banner = document.getElementById('actionBanner');
+  banner.className = 'action-banner ' + action.cls;
+  document.getElementById('actionIcon').textContent = action.icon;
+  document.getElementById('actionText').textContent = action.text;
+
+  return s;
+}
+
+function renderNodes() {
+  const grid = document.getElementById('nodeGrid');
+  grid.innerHTML = '';
+  NODES.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'node-card ' + heatNodeClass(n.heat);
+    card.id = 'nc-' + n.id;
+    const badgeParts = heatClass(n.heat).split(' ');
+    card.innerHTML = `
+      <div class="node-row">
+        <span class="node-name">${n.name}</span>
+        <span class="heat-badge ${badgeParts[1]}">${heatEmoji(n.heat)} ${n.heat}</span>
+      </div>
+      <div class="node-bar-bg">
+        <div class="node-bar-fill" style="width:${n.heat*10}%;background:${heatColor(n.heat)}"></div>
+      </div>`;
+    card.onclick = () => showDetail(n);
+    grid.appendChild(card);
+  });
+}
+
+function showDetail(n) {
+  document.querySelectorAll('.node-card').forEach(c => c.classList.remove('active'));
+  const nc = document.getElementById('nc-' + n.id);
+  if (nc) nc.classList.add('active');
+
+  const connNames = (n.connections || [])
+    .map(id => NODES.find(x => x.id === id)?.name || '')
+    .filter(Boolean);
+
+  const paxgClass = n.paxg === 'bull' ? 'paxg-bull' : n.paxg === 'bear' ? 'paxg-bear' : 'paxg-mixed';
+  const paxgLabel = n.paxg === 'bull' ? '▲ bullish for PAXG' : n.paxg === 'bear' ? '▼ bearish for PAXG' : '↔ mixed signal';
+  const badgeParts = heatClass(n.heat).split(' ');
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="detail-node-name">
+      ${n.name}
+      <span class="heat-badge ${badgeParts[1]}">${heatEmoji(n.heat)} ${n.heat}/10</span>
+    </div>
+    <div class="detail-body">${n.detail}</div>
+    <div class="detail-meta">
+      <div class="detail-meta-item">
+        <span class="paxg-signal ${paxgClass}">${paxgLabel}</span>
+      </div>
+      <div class="detail-meta-item">decay: <span>${(n.decay*100).toFixed(0)}%/day</span></div>
+      <div class="detail-meta-item">trend: <span>${n.dir}</span></div>
+    </div>
+    ${connNames.length ? `
+    <div class="conn-label">Connects to:</div>
+    <div class="conn-chips">${connNames.map(c => `<span class="conn-chip">${c}</span>`).join('')}</div>
+    ` : ''}`;
+
+  // scroll detail into view
+  document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderSignals() {
+  const bullCount = NODES.filter(n => n.paxg === 'bull').length;
+  const s = calcRotScore();
+  const overallSignal = s <= 3 ? 'HOLD PAXG' : s <= 6 ? 'HOLD / MONITOR' : 'REDUCE PAXG';
+  const overallClass  = s <= 3 ? 'val-bull'  : s <= 6 ? 'val-neut'      : 'val-bear';
+
+  const rows = [
+    { name: 'Iran-US war heat',       val: NODES[0].heat+'/10',  cls: 'val-bull' },
+    { name: 'Gold safe haven heat',   val: NODES[10].heat+'/10', cls: 'val-bull' },
+    { name: 'Hormuz closure heat',    val: NODES[1].heat+'/10',  cls: 'val-bull' },
+    { name: 'Fed rate hike risk',     val: NODES[7].heat+'/10',  cls: 'val-bear' },
+    { name: 'Trump-Xi de-escalation', val: NODES[17].heat+'/10', cls: 'val-neut' },
+    { name: 'Bull nodes (of 20)',     val: bullCount+' nodes',   cls: 'val-bull' },
+    { name: 'Overall signal',         val: overallSignal,        cls: overallClass },
+  ];
+
+  document.getElementById('signalRows').innerHTML = rows.map(r => `
+    <div class="signal-row">
+      <span class="signal-name">${r.name}</span>
+      <span class="signal-val ${r.cls}">${r.val}</span>
+    </div>`).join('');
+}
+
+function renderEditRows() {
+  document.getElementById('editRows').innerHTML = NODES.map(n => `
+    <div class="edit-node-row">
+      <span class="edit-node-name">${n.name}</span>
+      <div class="heat-stepper">
+        <button class="stepper-btn" onclick="adjustHeat(${n.id}, -1)">−</button>
+        <span class="heat-val" id="hv-${n.id}" style="color:${heatColor(n.heat)}">${n.heat}</span>
+        <button class="stepper-btn" onclick="adjustHeat(${n.id}, +1)">+</button>
+      </div>
+    </div>`).join('');
+}
+
+function adjustHeat(id, delta) {
+  const n = NODES.find(x => x.id === id);
+  if (!n) return;
+  n.heat = Math.max(1, Math.min(10, n.heat + delta));
+  const el = document.getElementById('hv-' + id);
+  if (el) {
+    el.textContent = n.heat;
+    el.style.color = heatColor(n.heat);
+  }
+  saveHeats();
+}
+
+// ──────────────────────────────────────────────────────
+// ACTIONS
+// ──────────────────────────────────────────────────────
+function doRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  setTimeout(() => {
+    renderScore();
+    renderNodes();
+    renderSignals();
+    btn.classList.remove('spinning');
+    showToast('Score recalculated ✓');
+  }, 600);
+}
+
+function saveAndRefresh() {
+  saveHeats();
+  renderScore();
+  renderNodes();
+  renderSignals();
+  showToast('Saved & recalculated ✓');
+  switchTab('radar', document.querySelector('.tab-btn[data-page="radar"]'));
+}
+
+function resetDefaults() {
+  if (!confirm('Reset all node heats to default values?')) return;
+  NODES = JSON.parse(JSON.stringify(DEFAULT_NODES));
+  saveHeats();
+  renderEditRows();
+  renderScore();
+  renderNodes();
+  renderSignals();
+  showToast('Reset to defaults ✓');
+}
+
+function askGuidance() {
+  const s = calcRotScore();
+  const regime = getRegime(s);
+  const bullCount = NODES.filter(n => n.paxg === 'bull').length;
+  const msg = `Based on the current Ghost Signal scores — rotation score ${s}/10, regime: ${regime.label}, ${bullCount} bull nodes out of 20 — what should I do with my PAXG position right now? I have ~$1,444 portfolio on Binance Spot.`;
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(msg);
+  } else {
+    navigator.clipboard?.writeText(msg);
+    showToast('Prompt copied to clipboard ✓');
+  }
+}
+
+function askChanges() {
+  const topNodes = [...NODES].sort((a,b)=>b.heat-a.heat).slice(0,5).map(n=>`${n.name}:${n.heat}`).join(', ');
+  const msg = `My Ghost Signal top nodes are: ${topNodes}. Which of these changed the most since yesterday and what does that mean for my PAXG ↔ BNB rotation?`;
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(msg);
+  } else {
+    navigator.clipboard?.writeText(msg);
+    showToast('Prompt copied to clipboard ✓');
+  }
+}
+
+// ──────────────────────────────────────────────────────
+// UI HELPERS
+// ──────────────────────────────────────────────────────
+function switchTab(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  if (pageId === 'edit') renderEditRows();
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setDate() {
+  const d = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('headerDate').textContent =
+    months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+}
+
+// ──────────────────────────────────────────────────────
+// PWA INSTALL
+// ──────────────────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('installBanner');
+  if (!localStorage.getItem('gs_installed')) {
+    banner.style.display = 'flex';
+  }
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      localStorage.setItem('gs_installed', '1');
+      document.getElementById('installBanner').style.display = 'none';
+      showToast('Installed! Find Ghost Signal on your home screen ✓');
+    }
+    deferredPrompt = null;
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+  localStorage.setItem('gs_installed', '1');
+});
+
+// ──────────────────────────────────────────────────────
+// SERVICE WORKER REGISTRATION
+// ──────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+// ──────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────
+loadSaved();
+setDate();
+renderScore();
+renderNodes();
+renderSignals();
+</script>
+</body>
+</html>
